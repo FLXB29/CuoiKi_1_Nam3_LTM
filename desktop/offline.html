@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Trang hiện ra khi ứng dụng không kết nối được tới máy chủ CodeMeet. -->
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CodeMeet - Không kết nối được máy chủ</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        color: #14213d;
+        font: 15px/1.6 'Segoe UI', system-ui, sans-serif;
+      }
+      main { width: min(520px, 90vw); }
+      h1 { font-size: 22px; margin: 0 0 8px; }
+      p { margin: 0 0 12px; color: #5f6b7f; }
+      code { background: #f3f5f9; padding: 2px 6px; border-radius: 4px; color: #14213d; }
+      a.btn {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 9px 18px;
+        border-radius: 8px;
+        background: #1e3a8a;
+        color: #ffffff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a.btn:hover { background: #172c6b; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Không kết nối được máy chủ</h1>
+      <p>Ứng dụng đang thử mở địa chỉ <code id="address"></code> nhưng không nhận được phản hồi.</p>
+      <p>
+        Hãy kiểm tra máy chủ CodeMeet đã chạy chưa (lệnh <code>npm start</code>). Nếu máy chủ ở máy khác,
+        sửa dòng <code>serverUrl</code> trong file <code>config.json</code> rồi mở lại ứng dụng.
+      </p>
+      <a class="btn" id="retry" href="#">Thử lại</a>
+    </main>
+    <script>
+      // Địa chỉ máy chủ được main.js gửi sang qua tham số ?url=... trên đường dẫn của trang này.
+      const address = new URLSearchParams(location.search).get('url') || '';
+      document.getElementById('address').textContent = address;
+      document.getElementById('retry').href = address;
+    </script>
+  </body>
+</html>

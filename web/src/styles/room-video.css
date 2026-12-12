@@ -1,0 +1,30 @@
+/* Phòng phỏng vấn: khung video, nút điều khiển, bảng thông số đường truyền. */
+
+/* Khung video luôn nền tối, như mọi ứng dụng gọi video. */
+.video { position: relative; background: #1b2333; border-radius: 10px; overflow: hidden; flex-shrink: 0; color: #c9d1e0; }
+.video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.video.remote { aspect-ratio: 4 / 3; cursor: zoom-in; }
+.room.wide-video .video.remote { cursor: zoom-out; }
+.video.remote.screen video { object-fit: contain; }
+.video.remote video.dim { visibility: hidden; }
+.video.local { aspect-ratio: 4 / 3; width: 46%; align-self: flex-end; }
+.video.local.mirror video { transform: scaleX(-1); }
+.video-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 13px; text-align: center; padding: 10px; }
+.video-name { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 5px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; }
+.unmute { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.media-note { font-size: 12px; color: var(--yellow); background: var(--yellow-soft); border-radius: var(--radius); padding: 8px 10px; }
+
+/* ---------- Ba nút tròn: micro, camera, chia sẻ màn hình ---------- */
+.controls { display: flex; justify-content: center; gap: 10px; }
+.ctl { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.ctl:hover { background: var(--surface-2); }
+.ctl:disabled { opacity: 0.45; cursor: not-allowed; }
+.ctl.off { background: var(--red); border-color: var(--red); color: #fff; }
+.ctl.sharing { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- Thông số đường truyền ---------- */
+.stats-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-top: 6px; }
+.stats { display: flex; flex-direction: column; font-size: 12.5px; }
+.stat { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.stat span { color: var(--muted); }
+.stat strong { text-align: right; font-weight: 600; }

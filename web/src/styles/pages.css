@@ -1,0 +1,68 @@
+/* Trang đăng nhập, bảng điều khiển, phần hiển thị đề bài. */
+
+/* ---------- Đăng nhập / đăng ký ---------- */
+.auth-wrap { min-height: 100%; display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); }
+.auth-hero { padding: 64px 56px; display: flex; flex-direction: column; gap: 24px; justify-content: center; background: var(--accent); color: #fff; }
+.auth-hero .brand { color: #fff; }
+.auth-hero .brand-mark { background: #fff; color: var(--accent); }
+.auth-hero h1 { font-size: 30px; line-height: 1.3; max-width: 16em; font-weight: 600; }
+.hero-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; color: #dbe5ff; }
+.hero-points li { padding-left: 18px; position: relative; }
+.hero-points li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.hero-points strong { color: #fff; }
+.auth-card { padding: 48px 24px; display: flex; flex-direction: column; justify-content: center; gap: 20px; width: min(400px, 100%); margin: 0 auto; }
+.auth-form { display: flex; flex-direction: column; gap: 15px; }
+.auth-switch { color: var(--muted); text-align: center; }
+.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.role-card { display: flex; gap: 9px; align-items: flex-start; padding: 11px; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
+.role-card:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.role-card div { display: flex; flex-direction: column; gap: 2px; }
+.role-card span { color: var(--muted); font-size: 12px; }
+.role-card input { margin-top: 3px; accent-color: var(--accent); }
+.divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.google-box { display: flex; justify-content: center; min-height: 40px; }
+
+/* ---------- Bảng điều khiển ---------- */
+.container { width: min(1000px, 100%); margin: 0 auto; padding: 26px 20px 40px; display: flex; flex-direction: column; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.card h2 { font-size: 17px; }
+.card h3 { font-size: 15px; margin-top: 8px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.inline-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.inline-form .field { min-width: 200px; }
+.list { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border); }
+.row:first-child { border-top: 0; padding-top: 0; }
+.row:last-child { padding-bottom: 0; }
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-weight: 600; font-size: 15px; }
+.row-meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.row-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+.health { display: flex; gap: 14px; flex-wrap: wrap; }
+.health-item { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.health-item i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+.health-item.up i { background: #22a35a; }
+.tests-edit { display: flex; flex-direction: column; gap: 8px; }
+.test-edit { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: start; }
+.test-edit-side { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th, .table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+.table th { color: var(--muted); font-weight: 600; }
+.block { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font-size: 13px; }
+.final-code { max-height: 480px; overflow: auto; white-space: pre; }
+.review { background: var(--surface-2); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.review h3 { margin: 0; }
+
+/* ---------- Đề bài ---------- */
+.problem { display: flex; flex-direction: column; gap: 12px; }
+.problem h3 { font-size: 16px; }
+.problem > .badge { align-self: flex-start; margin-left: 0; }
+.rich { display: flex; flex-direction: column; gap: 9px; }
+.rich ul { margin: 0; padding-left: 20px; }
+.sample { display: flex; flex-direction: column; gap: 4px; }
+.sample h4 { font-size: 13px; }
+.sample small, .test-detail small { color: var(--muted); }
+.sample pre, .test-detail pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font-size: 13px; }
+.sample-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

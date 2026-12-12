@@ -1,0 +1,19 @@
+/* Điều chỉnh cho màn hình hẹp (máy tính bảng, điện thoại). */
+/* ---------- Màn hình hẹp ---------- */
+@media (max-width: 1100px) {
+  .room-body { grid-template-columns: 280px minmax(0, 1fr) 240px; }
+  .people small { display: none; }
+}
+@media (max-width: 860px) {
+  .auth-wrap { grid-template-columns: 1fr; }
+  .auth-hero { display: none; }
+  .room { height: auto; min-height: 100vh; overflow: visible; }
+  .room-bar { flex-wrap: wrap; }
+  .room-body, .room.wide-video .room-body { grid-template-columns: 1fr; }
+  .side-left { max-height: 320px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .side-right { border-left: 0; border-top: 1px solid var(--border); }
+  .editor-host { height: 420px; flex: none; }
+  .console { height: 280px; }
+  .row { flex-direction: column; align-items: stretch; }
+  .test-edit { grid-template-columns: 1fr; }
+}

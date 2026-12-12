@@ -1,0 +1,100 @@
+/* Nền tảng: bảng màu, chữ, nút bấm, ô nhập, huy hiệu, vòng xoay chờ. */
+
+/* Bảng màu dùng chung. Muốn đổi màu cả trang thì chỉ cần sửa ở đây. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f3f5f9;
+  --border: #dfe3ea;
+  --text: #14213d;
+  --muted: #5f6b7f;
+  --accent: #1e3a8a;
+  --accent-dark: #172c6b;
+  --accent-soft: #e8edf8;
+  --green: #177a3f;
+  --green-soft: #e6f4ea;
+  --yellow: #946200;
+  --yellow-soft: #fbf0d0;
+  --red: #b42318;
+  --red-soft: #fdecea;
+  --code-bg: #f7f8fa;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.55 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+h1, h2, h3, h4, p { margin: 0; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+[hidden] { display: none !important; }
+code, pre { font-family: 'Cascadia Code', Consolas, 'Courier New', monospace; }
+code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.muted { color: var(--muted); }
+.empty { color: var(--muted); text-align: center; padding: 18px 8px; }
+.spacer { flex: 1; }
+.pre-wrap { white-space: pre-wrap; }
+.icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ---------- Nút bấm ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; font-weight: 600;
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+}
+.btn:hover { background: var(--surface-2); text-decoration: none; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
+.btn-danger:hover { background: #971d14; }
+.btn-ghost { background: transparent; }
+.btn-run { color: var(--green); border-color: #b5d9c2; }
+.btn-run:hover { background: var(--green-soft); }
+.btn-block { width: 100%; padding: 10px; }
+.icon-btn {
+  display: inline-flex; background: transparent; border: 0; color: var(--muted);
+  cursor: pointer; padding: 6px; border-radius: 6px;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+/* Viền nổi bật khi di chuyển bằng bàn phím (phím Tab). */
+.btn:focus-visible, .icon-btn:focus-visible, .tab:focus-visible, .ctl:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+/* ---------- Ô nhập ---------- */
+input[type='text'], input[type='email'], input[type='password'], select, textarea {
+  width: 100%; padding: 8px 11px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit;
+}
+textarea { resize: vertical; font-family: 'Cascadia Code', Consolas, monospace; font-size: 13px; }
+select { cursor: pointer; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label { font-size: 13px; font-weight: 600; }
+.field.grow { flex: 1; }
+.form-grid { display: flex; flex-direction: column; gap: 14px; }
+.form-error { background: var(--red-soft); border: 1px solid #f3c1bb; color: var(--red); padding: 9px 12px; border-radius: var(--radius); }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+
+/* ---------- Huy hiệu và nhãn kết quả ---------- */
+.badge, .chip { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; vertical-align: middle; }
+.badge { margin-left: 8px; }
+.badge-green, .diff-easy, .chip-green { background: var(--green-soft); color: var(--green); }
+.badge-gray { background: var(--surface-2); color: var(--muted); }
+.diff-medium, .chip-yellow { background: var(--yellow-soft); color: var(--yellow); }
+.diff-hard, .chip-red { background: var(--red-soft); color: var(--red); }
+
+/* ---------- Vòng xoay chờ ---------- */
+.spinner { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
+.spinner.small { width: 18px; height: 18px; border-width: 2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.center-screen { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }

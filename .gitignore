@@ -1,0 +1,10 @@
+node_modules/
+web/dist/
+.env
+*.log
+.cache/
+desktop/dist/
+bao-cao/nguon/out/
+bao-cao/nguon/baocao.docx
+bao-cao/_backup_*/
+*.url

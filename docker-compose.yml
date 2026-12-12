@@ -1,0 +1,153 @@
+# Triển khai trên máy chủ Linux: docker compose up -d --build   (xem DEPLOY.md)
+#
+# Hai mạng:
+#   internal : các service và database nói chuyện với nhau. Không ra được Internet.
+#   edge     : Caddy (HTTPS) nối với gateway.
+# Từ ngoài chỉ vào được qua Caddy (80/443) và coturn (3478 + dải cổng relay).
+
+# Cú pháp YAML dùng bên dưới để khỏi lặp lại cấu hình:
+#   "&app"      đặt tên cho một khối cấu hình
+#   "<<: *app"  chép toàn bộ khối đó vào đây, các dòng viết thêm phía dưới sẽ ghi đè
+x-app: &app
+  build:
+    context: .
+    target: app
+  restart: unless-stopped
+  environment: &app-env
+    JWT_SECRET: ${JWT_SECRET:?Thiếu JWT_SECRET trong .env}
+    INTERNAL_KEY: ${INTERNAL_KEY:?Thiếu INTERNAL_KEY trong .env}
+    PGHOST: postgres
+    PGPORT: 5432
+    PGUSER: postgres
+    PGPASSWORD: ${PGPASSWORD:?Thiếu PGPASSWORD trong .env}
+    PGDATABASE: interview_platform
+    AUTH_URL: http://auth:4001
+    ROOM_URL: http://room:4002
+    PROBLEM_URL: http://problem:4003
+    JUDGE_URL: http://judge:4004
+  networks: [internal]
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Thiếu PGPASSWORD trong .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  auth:
+    <<: *app
+    command: ['node', 'auth/index.mjs']
+    environment:
+      <<: *app-env
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    # Auth cần ra Internet để nhờ Google kiểm tra token đăng nhập, nên nối thêm mạng edge.
+    networks: [internal, edge]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  problem:
+    <<: *app
+    command: ['node', 'problem/index.mjs']
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  room:
+    <<: *app
+    command: ['node', 'room/index.mjs']
+    environment:
+      <<: *app-env
+      STUN_URLS: stun:${DOMAIN:?Thiếu DOMAIN trong .env}:3478,stun:stun.l.google.com:19302
+      TURN_URLS: turn:${DOMAIN}:3478?transport=udp,turn:${DOMAIN}:3478?transport=tcp
+      TURN_SECRET: ${TURN_SECRET:?Thiếu TURN_SECRET trong .env}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  judge:
+    <<: *app
+    build:
+      context: .
+      target: judge
+    command: ['node', 'judge/index.mjs']
+    environment:
+      # Judge không dùng database nên không nhận mật khẩu database.
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_KEY: ${INTERNAL_KEY}
+      PROBLEM_URL: http://problem:4003
+      RUNNER_UID: 2000
+      RUNNER_GID: 2000
+    # Giới hạn cho container chạy code của người dùng
+    read_only: true
+    tmpfs:
+      - /tmp:exec,mode=1777,size=256m
+    mem_limit: 1g
+    pids_limit: 256
+    cpus: 1.5
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, CHOWN, KILL, DAC_OVERRIDE, FOWNER]
+    security_opt: ['no-new-privileges:true']
+
+  gateway:
+    <<: *app
+    command: ['node', 'gateway/index.mjs']
+    networks: [internal, edge]
+    depends_on: [auth, room, problem, judge]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on: [gateway]
+
+  # Máy chủ STUN/TURN. Dùng mạng của máy chủ thật (host) vì cần mở một dải cổng UDP.
+  coturn:
+    image: coturn/coturn:4.6
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - -n
+      - --log-file=stdout
+      - --realm=${DOMAIN}
+      - --listening-port=3478
+      - --external-ip=${PUBLIC_IP:?Thiếu PUBLIC_IP trong .env}
+      - --min-port=49160
+      - --max-port=49200
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET}
+      - --fingerprint
+      - --no-cli
+      - --no-tls
+      - --no-dtls
+      - --no-multicast-peers
+      # Không cho dùng TURN để chọc vào mạng nội bộ của máy chủ
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+
+networks:
+  internal:
+    internal: true
+  edge:
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

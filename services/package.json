@@ -1,0 +1,13 @@
+{
+  "name": "codemeet-services",
+  "private": true,
+  "type": "module",
+  "description": "Các service phía máy chủ của CodeMeet (gateway, auth, room, problem, judge)",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
+    "ws": "^8.18.0"
+  }
+}
