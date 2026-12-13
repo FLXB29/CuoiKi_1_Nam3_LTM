@@ -8,3 +8,5 @@ bao-cao/nguon/out/
 bao-cao/nguon/baocao.docx
 bao-cao/_backup_*/
 *.url
+certs/
+rmi/out/

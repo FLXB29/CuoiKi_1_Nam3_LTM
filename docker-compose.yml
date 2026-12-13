@@ -97,6 +97,10 @@ services:
   gateway:
     <<: *app
     command: ['node', 'gateway/index.mjs']
+    environment:
+      <<: *app-env
+      # Caddy ở phía trước đã lo HTTPS, nên gateway trong Docker chỉ chạy HTTP.
+      HTTPS_PORT: 0
     networks: [internal, edge]
     depends_on: [auth, room, problem, judge]
 

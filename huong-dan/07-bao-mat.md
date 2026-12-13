@@ -71,22 +71,21 @@ WebRTC **bắt buộc mã hóa**, không tắt được:
 
 Điểm nối với HTTPS: dấu vân tay chứng chỉ DTLS của mỗi bên nằm trong SDP. SDP lại đi qua kênh báo hiệu. Vì vậy kênh báo hiệu phải an toàn (HTTPS/WSS) thì kẻ đứng giữa mới không tráo được dấu vân tay để nghe lén kết nối P2P.
 
-## 6. HTTPS: hiện trạng thật
+## 6. HTTPS
 
-| Môi trường | HTTPS? | Ai lo |
-|---|---|---|
-| Máy cá nhân (`npm start`) | Không, dùng HTTP trên `localhost` | không cần, vì trình duyệt coi `localhost` là an toàn |
-| Triển khai Docker | Có | **Caddy** đứng trước Gateway, tự xin và gia hạn chứng chỉ (`deploy/Caddyfile` dòng 4) |
+Gateway tự phục vụ HTTPS. Phần này có file hướng dẫn riêng: **`11-https.md`**. Tóm tắt:
 
-Trong code Node của dự án **chưa có dòng nào tự xử lý TLS**. Nếu thầy hỏi sâu về HTTPS, hãy nói thật như vậy, rồi trình bày phần lý thuyết bạn nắm:
+| Việc | Ở đâu |
+|---|---|
+| Mở máy chủ HTTPS bằng module `https` của Node | `services/gateway/secure.mjs` dòng 20 |
+| Chuyển hướng HTTP (8080) sang HTTPS (8443) bằng mã 301 | `services/gateway/secure.mjs` dòng 37 |
+| Tạo CA riêng và chứng chỉ máy chủ | `services/tls/make-cert.mjs` |
+| Chỉ nhận TLS 1.2 trở lên | `services/tls/load.mjs` dòng 23 |
+| Header HSTS | `services/gateway/routes.mjs` dòng 51 |
+| Kênh báo hiệu dùng `wss://` | `web/src/rtc/signal-socket.js` dòng 24 |
 
-- **HTTPS = HTTP chạy trên TLS.** TLS cho ba thứ: bí mật (mã hóa), toàn vẹn (không sửa được), xác thực (đúng là máy chủ đó).
-- **Bắt tay TLS 1.3 (rút gọn):** trình duyệt gửi `ClientHello` kèm khóa tạm; máy chủ trả `ServerHello`, chứng chỉ và chữ ký; hai bên tính ra khóa chung rồi mã hóa mọi thứ. Chỉ mất một lượt đi về.
-- **Chứng chỉ:** do một tổ chức chứng thực (CA) ký, gắn tên miền với khóa công khai. Trình duyệt tin vì nó có sẵn danh sách CA gốc.
-- **Vì sao dự án bắt buộc cần HTTPS khi đưa lên mạng:** trình duyệt chỉ cho mở camera và micro trên trang HTTPS hoặc `localhost` (`web/src/pages/room/media.js`, đoạn kiểm tra `navigator.mediaDevices`).
-- **WebSocket cũng theo:** trang HTTPS thì kênh báo hiệu dùng `wss://` (`web/src/rtc/signal-socket.js` dòng 24).
-
-Hướng bổ sung nếu cần "đào sâu" trong code: cho Gateway tự phục vụ HTTPS bằng module `https` của Node, và cho các dịch vụ gọi nhau bằng TLS hai chiều thay cho khóa nội bộ.
+Gateway là nơi **kết thúc TLS**: trình duyệt ↔ Gateway là HTTPS, Gateway ↔ các dịch vụ là HTTP nội bộ.
+Ở bản Docker, Caddy đứng trước lo chứng chỉ thật nên Gateway chạy HTTP (`HTTPS_PORT=0`).
 
 ## 7. Các biện pháp khác
 

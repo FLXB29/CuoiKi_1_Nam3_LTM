@@ -19,10 +19,10 @@ Khi thầy hỏi, hãy mở đúng các file sau và chỉ vào dòng tương �
 for (const name of ['auth', 'problem', 'judge', 'room', 'gateway']) start(name, [`${name}/index.mjs`], services);
 ```
 
-Hàm `start` gọi `spawn` để tạo **năm tiến trình Node.js riêng biệt**, mỗi tiến trình nghe một cổng (8080, 4001, 4002, 4003, 4004).
+Hàm `start` gọi `spawn` để tạo **năm tiến trình Node.js riêng biệt**, mỗi tiến trình nghe một cổng (Gateway 8443 và 8080; còn lại 4001, 4002, 4003, 4004).
 Trong Docker, mỗi dịch vụ là một container riêng (`docker-compose.yml`, các mục `auth`, `problem`, `room`, `judge`, `gateway`).
 
-Cách chứng minh khi demo: mở Task Manager sẽ thấy nhiều tiến trình `node.exe`; hoặc mở `http://localhost:8080/api/health` để thấy trạng thái từng dịch vụ.
+Cách chứng minh khi demo: mở Task Manager sẽ thấy nhiều tiến trình `node.exe`; hoặc mở `https://localhost:8443/api/health` để thấy trạng thái từng dịch vụ.
 
 ### Bằng chứng 2: Dịch vụ chỉ gọi nhau qua mạng
 
@@ -54,7 +54,7 @@ Gateway và Judge không có dữ liệu riêng.
 
 ### Bằng chứng 4: Có giao diện công bố và một cửa vào duy nhất
 
-`services/gateway/index.mjs` dòng 11 đến 17 là bảng định tuyến:
+`services/gateway/routes.mjs` dòng 10 đến 18 là bảng định tuyến:
 
 ```js
 const ROUTES = [
@@ -73,7 +73,7 @@ Trình duyệt chỉ biết Gateway (mẫu thiết kế "API Gateway"). Gateway 
 
 Auth ký JWT (`services/common/auth.mjs` dòng 10). Các dịch vụ khác **tự kiểm tra chữ ký** bằng khóa chung (`verifyToken`, dòng 20) mà không cần gọi lại Auth. Nếu Auth chết, người đã đăng nhập vẫn dùng được phòng.
 
-Một dịch vụ chết không kéo các dịch vụ khác chết theo: `callService` trả lỗi 503 có thông báo rõ ràng (`call.mjs` dòng 25), và trang chính hiện dịch vụ nào đang sống (hàm `health`, `services/gateway/index.mjs` dòng 27).
+Một dịch vụ chết không kéo các dịch vụ khác chết theo: `callService` trả lỗi 503 có thông báo rõ ràng (`call.mjs` dòng 25), và trang chính hiện dịch vụ nào đang sống (hàm `health`, `services/gateway/routes.mjs` dòng 28).
 
 ## 3. Luồng thể hiện SOA rõ nhất: nộp bài
 
@@ -97,8 +97,8 @@ Mỗi dịch vụ chỉ làm đúng phần của mình: Room không biết cách
 Test ẩn không được lộ ra trình duyệt, nên đường dẫn `/internal/...` có ba lớp bảo vệ:
 
 1. Dịch vụ Problem yêu cầu header `X-Internal-Key` đúng (`requireInternal`, `services/common/auth.mjs` dòng 54).
-2. Gateway **xóa** header đó khỏi mọi yêu cầu từ bên ngoài (`services/gateway/proxy.mjs` dòng 19).
-3. Gateway **chặn** mọi đường dẫn chứa `/internal` (`services/gateway/index.mjs` dòng 51).
+2. Gateway **xóa** header đó khỏi mọi yêu cầu từ bên ngoài (`services/gateway/proxy.mjs` dòng 20).
+3. Gateway **chặn** mọi đường dẫn chứa `/internal` (`services/gateway/routes.mjs` dòng 59).
 
 ## 5. Câu trả lời mẫu (khoảng 40 giây)
 
@@ -106,7 +106,9 @@ Test ẩn không được lộ ra trình duyệt, nên đường dẫn `/interna
 
 ## 6. Nếu thầy hỏi về RMI
 
-Nói thật: **dự án không dùng RMI**. RMI là công nghệ của Java để gọi phương thức của đối tượng ở máy khác; dự án viết bằng Node.js và dùng HTTP/JSON.
+Năm dịch vụ gọi nhau bằng **HTTP/JSON**, không phải RMI. RMI chỉ xuất hiện ở một chỗ: việc chấm bài có thể được giao cho máy chấm con viết bằng Java, gọi qua RMI trong đường hầm HTTPS. Phần đó có file riêng: **`12-rmi-qua-https.md`**.
+
+Bảng dưới so sánh RMI với cách các dịch vụ đang gọi nhau:
 
 Điểm giống và khác để bạn trình bày:
 
@@ -119,4 +121,4 @@ Nói thật: **dự án không dùng RMI**. RMI là công nghệ của Java đ�
 | Đóng gói dữ liệu | tuần tự hóa đối tượng Java | JSON |
 | Ràng buộc | hai bên đều phải là Java | ngôn ngữ nào cũng gọi được |
 
-Câu trả lời an toàn: "Dạ em chọn HTTP/JSON vì các dịch vụ không bị buộc vào một ngôn ngữ và trình duyệt cũng gọi được. Về bản chất nó giống RMI ở chỗ cũng là gọi thủ tục từ xa, `callService` đóng vai stub và các route đóng vai skeleton."
+Câu trả lời mẫu: "Dạ giữa các dịch vụ em dùng HTTP/JSON vì các dịch vụ không bị buộc vào một ngôn ngữ và trình duyệt cũng gọi được. RMI em dùng cho máy chấm: Judge gọi hàm `grade` trên máy chấm con viết bằng Java, và lời gọi đó đi trong đường hầm HTTPS qua Gateway."

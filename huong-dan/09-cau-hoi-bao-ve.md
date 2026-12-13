@@ -28,13 +28,19 @@ Chia thư mục thì vẫn là một chương trình, gọi nhau bằng lời g�
 Bằng HTTP/JSON qua hàm `callService`. Có giới hạn thời gian chờ (`call.mjs` dòng 22); quá hạn hoặc không nối được thì trả lỗi 503 kèm thông báo rõ ràng (dòng 25), không bị treo.
 
 **8. Vì sao cần Gateway?**
-Để trình duyệt chỉ cần biết một địa chỉ, và để che các dịch vụ phía sau. Gateway cũng là nơi chặn các đường dẫn nội bộ (`gateway/index.mjs` dòng 51).
+Để trình duyệt chỉ cần biết một địa chỉ, và để che các dịch vụ phía sau. Gateway cũng là nơi chặn các đường dẫn nội bộ (`gateway/routes.mjs` dòng 59).
 
 **9. Làm sao dịch vụ Room biết người gọi là ai mà không hỏi Auth?**
 Auth ký JWT; Room tự kiểm tra chữ ký bằng khóa chung (`common/auth.mjs` dòng 20).
 
 **10. Em có dùng RMI không?**
-Không. Em dùng HTTP/JSON. Xem bảng so sánh ở `02-soa.md` mục 6.
+Có, cho máy chấm. Judge gọi hàm từ xa `grader.grade(job)` trên máy chấm con viết bằng Java; lời gọi được đóng gói trong một yêu cầu HTTPS POST đi qua Gateway (RMI qua đường hầm HTTPS). Stub ở `rmi/src/codemeet/rmi/HttpsStub.java`, skeleton ở `TunnelServer.java`. Giữa năm dịch vụ thì em vẫn dùng HTTP/JSON. Xem `12-rmi-qua-https.md`.
+
+**10b. Stub và skeleton là gì?**
+Stub là người đại diện của đối tượng từ xa ở phía gọi: nhận lời gọi, đóng gói tên hàm và tham số, gửi đi, chờ kết quả. Skeleton ở phía nhận: mở gói, gọi đối tượng thật, gửi kết quả về.
+
+**10c. Vì sao phải đi đường hầm HTTPS?**
+RMI chuẩn mở cổng riêng nên hay bị tường lửa chặn và mặc định không mã hóa. Gói lời gọi vào HTTPS thì đi qua cổng web đang mở và được TLS bảo vệ.
 
 **11. SOA với microservice khác nhau thế nào?**
 Microservice là một kiểu SOA chia nhỏ hơn, nhấn mạnh mỗi dịch vụ triển khai độc lập và sở hữu dữ liệu riêng. Dự án của em theo đúng hai điểm đó.
@@ -86,7 +92,7 @@ Vì máy chủ cần chủ động báo cho trình duyệt (ví dụ khi ngườ
 Máy chủ ping mỗi 30 giây, không thấy pong thì đóng (`signaling.mjs` dòng 94). Phía trình duyệt tự nối lại với thời gian chờ tăng dần (`signal-socket.js` dòng 60).
 
 **26. Gateway chuyển tiếp WebSocket thế nào?**
-Mở socket TCP tới Room bằng `net.connect`, gửi lại yêu cầu Upgrade, rồi nối hai socket bằng `pipe` (`proxy.mjs` dòng 41 đến 55).
+Mở socket TCP tới Room bằng `net.connect`, gửi lại yêu cầu Upgrade, rồi nối hai socket bằng `pipe` (`proxy.mjs` dòng 42 đến 56).
 
 **27. Máy chủ báo hiệu có đọc được nội dung cuộc gọi không?**
 Không. Nó chỉ chuyển SDP và candidate. Video và code đi thẳng giữa hai máy và được mã hóa bằng DTLS/SRTP.
@@ -117,7 +123,13 @@ Xem `07-bao-mat.md` mục 8.
 Không. Tạo phòng cần vai trò người phỏng vấn (trả 403 nếu sai). Điểm và nhận xét chỉ được đưa vào dữ liệu gửi cho chủ phòng (`room/db.mjs`, hàm `view`).
 
 **35. HTTPS của em ở đâu?**
-Ở bản triển khai, do Caddy đứng trước Gateway lo chứng chỉ. Trên máy cá nhân dùng HTTP với `localhost`. Trong code Node em chưa tự xử lý TLS. Xem `07-bao-mat.md` mục 6.
+Ở Gateway, file `services/gateway/secure.mjs` dòng 20: em dùng module `https` của Node với khóa và chứng chỉ do em tự tạo bằng `services/tls/make-cert.mjs` (một CA riêng ký chứng chỉ máy chủ). Cổng HTTP 8080 chỉ còn chuyển hướng sang HTTPS. Xem `11-https.md`.
+
+**35b. Bắt tay TLS diễn ra thế nào?**
+Trình duyệt gửi ClientHello kèm khóa tạm; máy chủ trả ServerHello kèm khóa tạm của nó, chứng chỉ và chữ ký; hai bên tính ra cùng một khóa chung rồi mã hóa mọi dữ liệu. TLS 1.3 chỉ cần một lượt đi về. Kết nối của em đo được là TLSv1.3 với bộ mật mã TLS_AES_256_GCM_SHA384. Xem `11-https.md` mục 4.
+
+**35c. Vì sao trình duyệt báo "không an toàn" với trang của em?**
+Vì chứng chỉ do CA em tự tạo ký, mà CA đó chưa nằm trong danh sách máy tin. Mã hóa vẫn hoạt động đầy đủ; cài `certs/ca.crt` vào kho CA gốc của máy thì hết cảnh báo. Trang thật trên Internet dùng CA công cộng như Let's Encrypt.
 
 **36. Vì sao bắt buộc HTTPS khi đưa lên mạng?**
 Trình duyệt chỉ cho mở camera và micro trên HTTPS hoặc `localhost`. Ngoài ra kênh báo hiệu mang dấu vân tay chứng chỉ của kết nối P2P nên cần được bảo vệ.
@@ -137,4 +149,4 @@ Tự viết: giao thức báo hiệu, Gateway, 5 dịch vụ, máy chấm, giao 
 Ba điểm: chưa đo kiểm trên mạng thật với nhiều loại NAT; phòng chỉ 2 người; mức cô lập của máy chấm chưa đủ để mở cho người lạ.
 
 **41. Nếu làm tiếp, em làm gì?**
-Thử nghiệm qua Internet và thống kê tỉ lệ nối thẳng so với qua TURN; cho Gateway tự phục vụ HTTPS; thêm máy chủ SFU cho phòng nhiều người.
+Thử nghiệm qua Internet và thống kê tỉ lệ nối thẳng so với qua TURN; cho các dịch vụ gọi nhau bằng TLS hai chiều; thêm máy chủ SFU cho phòng nhiều người.

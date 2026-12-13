@@ -34,6 +34,16 @@ for (const dir of ['services', 'web']) {
   }
 }
 
+// Khi sửa giao diện (--dev), máy chủ Vite gọi gateway bằng HTTP nên tắt HTTPS của gateway.
+if (DEV) process.env.HTTPS_PORT = '0';
+const httpsPort = Number(process.env.HTTPS_PORT || 8443);
+// Lần chạy đầu: tạo chứng chỉ cho HTTPS (xem services/tls/make-cert.mjs).
+if (httpsPort > 0 && !fs.existsSync(path.join(ROOT, 'certs', 'server.crt'))) {
+  console.log('Đang tạo chứng chỉ HTTPS (chỉ lần đầu)…');
+  const made = spawnSync(process.execPath, ['tls/make-cert.mjs'], { cwd: path.join(ROOT, 'services'), stdio: 'inherit' });
+  if (made.status !== 0) process.exit(made.status || 1);
+}
+
 const vite = path.join(ROOT, 'web', 'node_modules', 'vite', 'bin', 'vite.js');
 if (!DEV && !fs.existsSync(path.join(ROOT, 'web', 'dist', 'index.html'))) {
   console.log('Đang build giao diện web (chỉ lần đầu)…');
@@ -80,7 +90,9 @@ const services = path.join(ROOT, 'services');
 for (const name of ['auth', 'problem', 'judge', 'room', 'gateway']) start(name, [`${name}/index.mjs`], services);
 if (DEV) start('web', [vite], path.join(ROOT, 'web'));
 
-const port = process.env.GATEWAY_PORT || 8080;
+let address = `http://localhost:${process.env.GATEWAY_PORT || 8080}`;
+if (DEV) address = 'http://localhost:5173';
+else if (httpsPort > 0) address = `https://localhost:${httpsPort}`;
 setTimeout(() => {
-  if (!stopping) console.log(`\nMở trình duyệt tại: ${DEV ? 'http://localhost:5173' : `http://localhost:${port}`}   (Ctrl+C để dừng)\n`);
+  if (!stopping) console.log(`\nMở trình duyệt tại: ${address}   (Ctrl+C để dừng)\n`);
 }, 2500);

@@ -5,3 +5,5 @@ web/dist
 *.log
 bao-cao
 huong-dan
+certs
+rmi

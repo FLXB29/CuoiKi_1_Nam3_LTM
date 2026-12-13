@@ -15,6 +15,8 @@ const list = (value) => value.split(',').map((s) => s.trim()).filter(Boolean);
 export const config = {
   jwtSecret: env('JWT_SECRET', ''),
   internalKey: env('INTERNAL_KEY', ''),
+  // Cổng HTTPS của gateway. Đặt HTTPS_PORT=0 để tắt HTTPS (khi đã có máy chủ khác lo HTTPS ở phía trước).
+  httpsPort: Number(env('HTTPS_PORT', 8443)),
   ports: {
     gateway: Number(env('GATEWAY_PORT', 8080)),
     auth: Number(env('AUTH_PORT', 4001)),
@@ -32,6 +34,11 @@ export const config = {
   stunUrls: list(env('STUN_URLS', 'stun:stun.l.google.com:19302')),
   turnUrls: list(env('TURN_URLS', '')),
   turnSecret: env('TURN_SECRET', ''),
+  // RMI qua HTTPS cho máy chấm (xem services/judge/remote.mjs và thư mục rmi/).
+  //   rmiUrl       : địa chỉ đường hầm mà bên gọi dùng, ví dụ https://localhost:8443/api/rmi. Để trống = chấm tại chỗ.
+  //   rmiWorkerUrl : nơi Gateway chuyển tiếp các lời gọi đó tới (máy chấm con viết bằng Java).
+  rmiUrl: env('RMI_URL', ''),
+  rmiWorkerUrl: env('RMI_WORKER_URL', 'http://127.0.0.1:4005'),
   // Mã ứng dụng lấy từ Google Cloud Console. Để trống thì nút "Đăng nhập bằng Google" không hiện.
   googleClientId: env('GOOGLE_CLIENT_ID', ''),
 };

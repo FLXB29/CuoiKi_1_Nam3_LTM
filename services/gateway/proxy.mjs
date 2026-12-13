@@ -16,6 +16,7 @@ export function proxyHttp(req, res, targetUrl, path) {
   const headers = Object.assign({}, req.headers);
   headers.host = target.host;
   headers['x-forwarded-for'] = req.socket.remoteAddress; // để service phía sau biết địa chỉ người gọi thật
+  headers['x-forwarded-proto'] = req.socket.encrypted ? 'https' : 'http'; // người dùng vào bằng HTTPS hay HTTP
   delete headers['x-internal-key']; // khóa nội bộ không bao giờ được phép đi từ ngoài vào
 
   const options = { hostname: target.hostname, port: target.port, method: req.method, path, headers };

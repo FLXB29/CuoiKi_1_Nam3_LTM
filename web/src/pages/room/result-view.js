@@ -63,6 +63,8 @@ function testRow(test) {
 
 // Kết quả "Nộp bài".
 function submitNodes(result, who) {
+  // Bài được chấm bởi máy chấm con Java (gọi qua RMI trong đường hầm HTTPS): ghi rõ máy nào đã chấm.
+  if (result.via === 'rmi-https') who = `${who} · chấm qua RMI/HTTPS bởi máy "${result.worker}"`;
   if (result.compileError) {
     return [
       h('div', { class: 'result-head' }, chip('red', 'Lỗi biên dịch'), who),

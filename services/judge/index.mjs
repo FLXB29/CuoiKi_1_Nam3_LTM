@@ -12,6 +12,7 @@ import { LANGS, found, detectLanguages } from './languages.mjs';
 import { makeWorkDir, removeWorkDir, prepare } from './program.mjs';
 import { gradeAll } from './grade.mjs';
 import { withSlot } from './queue.mjs';
+import { gradeRemote } from './remote.mjs';
 
 requireSecrets('jwtSecret', 'internalKey');
 
@@ -85,6 +86,11 @@ app.post('/submit', requireAuth, async (req, res) => {
 
   const tests = await callService(config.urls.problem, `/internal/problems/${problemId}/tests`, { internal: true });
 
+  // Có cấu hình RMI_URL: giao bài cho máy chấm con (Java) qua RMI trong đường hầm HTTPS.
+  if (config.rmiUrl) {
+    res.json(await withSlot(() => gradeRemote(language, code, tests)));
+    return;
+  }
   const result = await withSlot(() =>
     withProgram(language, code, async (program) => {
       if (program.compileError) {

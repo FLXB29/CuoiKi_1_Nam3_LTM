@@ -39,13 +39,13 @@ Hai người (người phỏng vấn và ứng viên) vào chung một "phòng" 
 
 | Dịch vụ | Cổng | Làm gì | File chính |
 |---|---|---|---|
-| Gateway | 8080 | Cửa vào duy nhất, chuyển yêu cầu tới đúng dịch vụ | `services/gateway/index.mjs` |
+| Gateway | 8443 (HTTPS), 8080 (chuyển hướng) | Cửa vào duy nhất, chuyển yêu cầu tới đúng dịch vụ | `services/gateway/index.mjs` |
 | Auth | 4001 | Đăng ký, đăng nhập, cấp JWT | `services/auth/index.mjs` |
 | Room | 4002 | Phòng, báo hiệu WebRTC, điều phối chạy code | `services/room/index.mjs` |
 | Problem | 4003 | Đề bài và test | `services/problem/index.mjs` |
 | Judge | 4004 | Biên dịch và chạy code | `services/judge/index.mjs` |
 
-Trình duyệt chỉ biết cổng 8080. Bốn dịch vụ còn lại nằm phía sau Gateway.
+Trình duyệt chỉ biết Gateway (cổng 8443, HTTPS). Bốn dịch vụ còn lại nằm phía sau Gateway.
 
 ## 4. Một buổi phỏng vấn diễn ra thế nào (theo từng bước, kèm file code)
 
@@ -80,16 +80,18 @@ bao-cao/             báo cáo đồ án
 
 ```powershell
 npm run setup     # cài thư viện, chỉ lần đầu
-npm start         # chạy 5 dịch vụ, mở http://localhost:8080
+npm start         # chạy 5 dịch vụ, mở https://localhost:8443
 ```
 
 Cần Node.js 22 trở lên và PostgreSQL đang chạy, mật khẩu PostgreSQL điền ở dòng `PGPASSWORD=` trong file `.env`.
 
-Để thử một mình với hai vai: mở `http://localhost:8080` (người phỏng vấn) và `http://127.0.0.1:8080` (ứng viên). Trình duyệt coi đây là hai trang khác nhau nên có hai phiên đăng nhập riêng.
+Lần đầu trình duyệt sẽ cảnh báo chứng chỉ; bấm "Nâng cao" rồi "Tiếp tục truy cập" (lý do và cách hết cảnh báo: xem `11-https.md`).
+
+Để thử một mình với hai vai: mở `https://localhost:8443` (người phỏng vấn) và `https://127.0.0.1:8443` (ứng viên). Trình duyệt coi đây là hai trang khác nhau nên có hai phiên đăng nhập riêng.
 
 ## 7. Thứ tự đọc code để hiểu nhanh nhất
 
-1. `services/gateway/index.mjs` (cửa vào, bảng định tuyến)
+1. `services/gateway/routes.mjs` (cửa vào, bảng định tuyến)
 2. `services/room/signaling.mjs` (máy chủ báo hiệu)
 3. `web/src/rtc/room-link.js` (ghép WebSocket với P2P)
 4. `web/src/rtc/peer.js` (kết nối WebRTC)

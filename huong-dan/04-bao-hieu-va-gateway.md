@@ -86,11 +86,11 @@ Gateway **tự viết bằng module `http` và `net` của Node**, không dùng 
 ### Chuyển tiếp HTTP: `services/gateway/proxy.mjs` dòng 12, hàm `proxyHttp`
 
 1. Chép header của yêu cầu gốc, sửa `host`, thêm `x-forwarded-for`.
-2. Xóa `x-internal-key` (dòng 19) để người ngoài không giả làm dịch vụ nội bộ.
+2. Xóa `x-internal-key` (dòng 20) để người ngoài không giả làm dịch vụ nội bộ.
 3. Mở một yêu cầu HTTP mới tới dịch vụ phía sau.
 4. Dùng `pipe` để **đọc được bao nhiêu thì ghi ngay bấy nhiêu**, không giữ cả nội dung trong bộ nhớ.
 
-### Chuyển tiếp WebSocket: `proxy.mjs` dòng 41, hàm `proxyUpgrade`
+### Chuyển tiếp WebSocket: `proxy.mjs` dòng 42, hàm `proxyUpgrade`
 
 ```js
 const upstream = net.connect(Number(target.port), target.hostname, () => {   // mở socket TCP tới Room
@@ -100,9 +100,9 @@ const upstream = net.connect(Number(target.port), target.hostname, () => {   // 
 });
 ```
 
-Ý tưởng: Gateway mở một **socket TCP thô** tới Room (dòng 44), gửi lại đúng yêu cầu nâng cấp mà trình duyệt đã gửi, rồi **nối hai socket với nhau** (dòng 54). Từ đó Gateway chỉ chuyển byte qua lại, không cần hiểu giao thức WebSocket.
+Ý tưởng: Gateway mở một **socket TCP thô** tới Room (dòng 45), gửi lại đúng yêu cầu nâng cấp mà trình duyệt đã gửi, rồi **nối hai socket với nhau** (dòng 55). Từ đó Gateway chỉ chuyển byte qua lại, không cần hiểu giao thức WebSocket.
 
-Sự kiện kích hoạt: `services/gateway/index.mjs` dòng 62, `server.on('upgrade', ...)`.
+Sự kiện kích hoạt: hàm `handleUpgrade` ở `services/gateway/routes.mjs` dòng 71, được gắn vào sự kiện `upgrade` của máy chủ HTTPS ở `services/gateway/secure.mjs` dòng 21.
 
 ## 8. Câu trả lời mẫu
 

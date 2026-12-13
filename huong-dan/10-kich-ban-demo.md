@@ -5,10 +5,10 @@ Mục tiêu: trong khoảng 7 phút cho thầy thấy đủ các chức năng, v
 ## Chuẩn bị trước buổi
 
 1. PostgreSQL đang chạy. Mở PowerShell tại thư mục dự án, gõ `npm start`, đợi dòng "Mở trình duyệt tại…".
-2. Mở `http://localhost:8080/api/health`: cả 5 mục phải là `"up": true`.
+2. Mở `https://localhost:8443/api/health`: cả 5 mục phải là `"up": true`. Lần đầu trình duyệt cảnh báo chứng chỉ: bấm "Nâng cao" rồi "Tiếp tục truy cập", hoặc cài CA trước theo `11-https.md` mục 8.
 3. Mở sẵn hai cửa sổ trình duyệt đặt cạnh nhau:
-   - cửa sổ trái: `http://localhost:8080`, đăng nhập tài khoản **người phỏng vấn**;
-   - cửa sổ phải: `http://127.0.0.1:8080`, đăng nhập tài khoản **ứng viên**.
+   - cửa sổ trái: `https://localhost:8443`, đăng nhập tài khoản **người phỏng vấn**;
+   - cửa sổ phải: `https://127.0.0.1:8443`, đăng nhập tài khoản **ứng viên**.
 4. Mở thêm một tab `chrome://webrtc-internals` (Brave: `brave://webrtc-internals`).
 5. Mở sẵn trình soạn code ở các file: `scripts/run.mjs`, `services/common/call.mjs`, `services/gateway/proxy.mjs`, `web/src/rtc/peer.js`.
 6. Chuẩn bị sẵn lời giải đề "Hai số có tổng bằng K" để dán (xem cuối file).
@@ -19,7 +19,7 @@ Nếu demo trên một máy, cả hai cửa sổ dùng chung camera và micro: t
 
 | Bước | Làm gì | Nói gì |
 |---|---|---|
-| 1 | Cửa sổ trái: chỉ dòng "Tình trạng dịch vụ" cuối trang chính | "Hệ thống gồm 5 dịch vụ độc lập, đây là trạng thái từng dịch vụ." |
+| 1 | Cửa sổ trái: chỉ dòng "Tình trạng dịch vụ" cuối trang chính, rê chuột vào mục "HTTPS · TLSv1.3" | "Hệ thống gồm 5 dịch vụ độc lập. Kết nối tới Gateway là HTTPS, đang dùng TLS 1.3." |
 | 2 | Tạo buổi phỏng vấn, chọn đề "Hai số có tổng bằng K", bấm "Tạo phòng" | "Dịch vụ Room hỏi dịch vụ Problem xem đề có tồn tại không rồi mới tạo phòng." |
 | 3 | Bấm vào mã phòng để sao chép link, dán sang cửa sổ phải | "Ứng viên vào bằng link. Phòng chỉ nhận đúng một ứng viên." |
 | 4 | Đợi dòng "Đã kết nối trực tiếp (P2P)" ở thanh trên | "Hai máy vừa trao đổi SDP và ICE candidate qua WebSocket, giờ đã nối thẳng." |
