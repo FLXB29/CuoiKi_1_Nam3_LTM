@@ -80,7 +80,11 @@ function start(name, args, cwd) {
 function stop(code = 0) {
   if (stopping) return;
   stopping = true;
-  for (const c of children) c.kill();
+  for (const c of children) {
+    // Windows: taskkill /T dừng cả tiến trình con cháu (ví dụ cloudflared do gateway mở). Hệ khác: kill là đủ.
+    if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(c.pid), '/T', '/F'], { stdio: 'ignore' });
+    else c.kill();
+  }
   setTimeout(() => process.exit(code), 300);
 }
 process.on('SIGINT', () => stop(0));

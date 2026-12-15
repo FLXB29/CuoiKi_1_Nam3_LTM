@@ -10,3 +10,6 @@ bao-cao/_backup_*/
 *.url
 certs/
 rmi/out/
+tai-khoan-demo.txt
+bao-cao-ltm/nguon/baocao.docx
+__pycache__/

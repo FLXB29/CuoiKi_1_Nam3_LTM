@@ -4,6 +4,7 @@ import { config } from '../common/config.mjs';
 import { proxyHttp, proxyUpgrade, sendJson } from './proxy.mjs';
 import { serveStatic } from './static.mjs';
 import { tlsInfo } from './secure.mjs';
+import { handleShare } from './share.mjs';
 
 // Bảng định tuyến: đường dẫn bắt đầu bằng prefix thì chuyển tới target, sau khi bỏ đoạn strip.
 // Ví dụ: /api/auth/login -> Auth service, đường dẫn còn lại /login.
@@ -53,6 +54,7 @@ export function handleRequest(req, res) {
 
   if (pathname === '/api/health') return health(res);
   if (pathname === '/api/tls-info') return sendJson(res, 200, tlsInfo(req));
+  if (pathname === '/api/share') return handleShare(req, res);
 
   if (pathname.startsWith('/api/')) {
     // Các đường dẫn nội bộ giữa các service không bao giờ được mở ra ngoài.

@@ -34,6 +34,11 @@ export const config = {
   stunUrls: list(env('STUN_URLS', 'stun:stun.l.google.com:19302')),
   turnUrls: list(env('TURN_URLS', '')),
   turnSecret: env('TURN_SECRET', ''),
+  // Tên đăng nhập và mật khẩu cố định, dùng khi thuê dịch vụ TURN bên ngoài (xem services/room/index.mjs).
+  turnUsername: env('TURN_USERNAME', ''),
+  turnPassword: env('TURN_PASSWORD', ''),
+  // Chương trình mở đường hầm công khai cho nút "Tạo link công khai" (xem services/gateway/share.mjs).
+  shareCommand: env('SHARE_COMMAND', 'cloudflared'),
   // RMI qua HTTPS cho máy chấm (xem services/judge/remote.mjs và thư mục rmi/).
   //   rmiUrl       : địa chỉ đường hầm mà bên gọi dùng, ví dụ https://localhost:8443/api/rmi. Để trống = chấm tại chỗ.
   //   rmiWorkerUrl : nơi Gateway chuyển tiếp các lời gọi đó tới (máy chấm con viết bằng Java).

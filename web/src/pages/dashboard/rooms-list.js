@@ -3,6 +3,7 @@ import { api } from '../../api.js';
 import { h } from '../../dom.js';
 import { icon } from '../../icons.js';
 import { toast, confirmDialog, copyText, fmtDate, stars } from '../../ui.js';
+import { roomLink } from '../../share.js';
 
 // Dòng chữ nhỏ mô tả một phòng: mã, người còn lại, thời gian, kết quả.
 function metaLine(room) {
@@ -34,7 +35,6 @@ export function createRoomsList(state, isInterviewer) {
 
   function row(room) {
     const open = room.status === 'open';
-    const link = `${location.origin}/room/${room.code}`;
     const badge = h('span', { class: open ? 'badge badge-green' : 'badge badge-gray' }, open ? 'Đang mở' : 'Đã kết thúc');
 
     return h(
@@ -44,7 +44,7 @@ export function createRoomsList(state, isInterviewer) {
       h(
         'div',
         { class: 'row-actions' },
-        open && h('button', { class: 'btn btn-ghost', onClick: () => copyText(link, 'Đã sao chép link phòng') }, 'Sao chép link'),
+        open && h('button', { class: 'btn btn-ghost', onClick: async () => copyText(await roomLink(room.code), 'Đã sao chép link phòng') }, 'Sao chép link'),
         h('a', { class: 'btn btn-primary', href: `/room/${room.code}`, 'data-link': true }, open ? 'Vào phòng' : 'Xem lại'),
         room.isOwner && h('button', { class: 'icon-btn', title: 'Xóa phòng', 'aria-label': 'Xóa phòng', onClick: () => deleteRoom(room) }, icon('trash')),
       ),

@@ -3,6 +3,7 @@
 //   rooms-list.js     các buổi phỏng vấn đã tạo / đã tham gia
 //   problems-list.js  ngân hàng đề (chỉ người phỏng vấn)
 //   health.js         tình trạng các service
+//   share-card.js     mời người ở mạng khác (mở link công khai)
 import { auth } from '../../api.js';
 import { h } from '../../dom.js';
 import { header } from '../header.js';
@@ -10,6 +11,7 @@ import { createRoomCard, joinRoomCard } from './action-card.js';
 import { createRoomsList } from './rooms-list.js';
 import { createProblemsList } from './problems-list.js';
 import { createHealth } from './health.js';
+import { createShareCard } from './share-card.js';
 
 export function dashboardPage(root) {
   const isInterviewer = auth.user.role === 'interviewer';
@@ -25,8 +27,10 @@ export function dashboardPage(root) {
     const actionCard = createRoomCard();
     // Khi danh sách đề tải xong, đưa vào ô chọn đề của khối tạo phòng.
     const problems = createProblemsList(state, (list) => actionCard.setProblems(list));
-    main.append(actionCard.el, rooms.el, problems.el);
+    const share = createShareCard(state);
+    main.append(actionCard.el, share.el, rooms.el, problems.el);
     problems.load();
+    share.load();
   } else {
     main.append(joinRoomCard(), rooms.el);
   }

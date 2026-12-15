@@ -19,6 +19,8 @@ Mỗi file trả lời một nhóm câu hỏi, và luôn chỉ ra **file nào, d
 | [10-kich-ban-demo.md](10-kich-ban-demo.md) | Trình tự demo và cách chứng minh P2P, UDP ngay trước mặt thầy |
 | [11-https.md](11-https.md) | "HTTPS em làm ở đâu trong code? TLS bắt tay thế nào?" |
 | [12-rmi-qua-https.md](12-rmi-qua-https.md) | "RMI em làm ở đâu? Stub, skeleton, đường hầm HTTPS là gì?" |
+| [13-so-tay-nguoi-A.md](13-so-tay-nguoi-A.md) | Sổ tay từng file mã nguồn cho người A: P2P, báo hiệu, Gateway, HTTPS, soạn code chung |
+| [14-so-tay-nguoi-B.md](14-so-tay-nguoi-B.md) | Sổ tay từng file mã nguồn cho người B: SOA, phòng, chấm bài, RMI, đề bài, đăng nhập |
 
 ## Cách học cho nhanh
 

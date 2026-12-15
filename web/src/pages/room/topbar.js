@@ -2,6 +2,7 @@
 import { h } from '../../dom.js';
 import { icon } from '../../icons.js';
 import { copyText, ROLE } from '../../ui.js';
+import { roomLink } from '../../share.js';
 import { COLOR } from './constants.js';
 import { openEndDialog } from './end-dialog.js';
 
@@ -34,7 +35,6 @@ export function createTopbar(ctx) {
   const people = h('div', { class: 'people' });
   const conn = h('span', { class: 'conn-badge' });
   const clock = h('span', { class: 'timer', title: 'Thời gian bạn ở trong phòng' }, '00:00');
-  const roomLink = `${location.origin}/room/${ctx.code}`;
 
   function render() {
     const room = ctx.room;
@@ -75,7 +75,7 @@ export function createTopbar(ctx) {
       'div',
       { class: 'room-title' },
       h('strong', null, ctx.room.title),
-      h('button', { class: 'code-chip', title: 'Sao chép link phòng', onClick: () => copyText(roomLink, 'Đã sao chép link phòng') }, ctx.code, icon('copy')),
+      h('button', { class: 'code-chip', title: 'Sao chép link phòng', onClick: async () => copyText(await roomLink(ctx.code), 'Đã sao chép link phòng') }, ctx.code, icon('copy')),
     ),
     people,
     h('div', { class: 'spacer' }),
